@@ -1,0 +1,59 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using TypewriterApp.Server.Models;
+
+namespace TypewriterApp.Server.Controllers
+{
+    [ApiController]
+    [Route("api/session")]
+    public class SessionController : Controller
+    {
+        public static Dictionary<int, GameSession> gameSessions = new();
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        [HttpPost("createRoom")]
+        public async Task<IActionResult> CreateRoom()
+        {
+            var newSession = new GameSession();
+            var roomcode = Random.Shared.Next(1000, 10000);
+            if (!gameSessions.ContainsKey(roomcode)){
+                newSession.roomCode = roomcode;
+                gameSessions.Add(newSession.roomCode, newSession);
+                return Ok(newSession.roomCode);
+            } else
+            {
+                return BadRequest();
+            }
+            
+        }
+
+        [HttpPost("joinRoom")]
+        public async Task<IActionResult> JoinRoom(int roomCode, string name)
+        {
+            if (gameSessions.ContainsKey(roomCode))
+            {
+                if (!gameSessions[roomCode].sessionStarted)
+                {
+                    var newPlayer = new Player();
+                    newPlayer.Name = name;
+
+                    gameSessions[roomCode].playersJoined.Add(newPlayer);
+
+                    return Ok("Joined succesfully");
+                } else
+                {
+                    return BadRequest("this session started already");
+                }
+            }
+            else
+            { 
+                return BadRequest("session with this roomcode doesnt exist");
+            }
+
+        }
+
+        
+    }
+}

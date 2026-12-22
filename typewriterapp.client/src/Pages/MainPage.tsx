@@ -1,12 +1,26 @@
 function MainPage(prop: MainPageProps) {
     return <div className="text-center">
         <h1 className="text-5xl"> Welcome to lukasprograms typewriter!</h1>
-        <div 
-            className="mt-10 m-auto  bg-cyan-100 w-3xl h-14 border-2 
-            rounded-2xl text-center content-center text-3xl font-bold"
-            onClick={() => {prop.setPageIndex(1)}} >
+        
+        <button
+            onClick={() => prop.setPageIndex(1)}
+            className="
+                mt-10 mx-auto
+                w-full max-w-sm h-14
+                rounded-lg
+                bg-cyan-100
+                border border-cyan-900
+                text-cyan-950
+                text-xl font-medium
+                hover:bg-cyan-200
+                transition-colors
+                cursor-pointer
+            "
+        >
             Play
-        </div>
+        </button>
+
+
     </div>
 }
 
