@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="typewriterapp.client/typewriterapp.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="TypewriterApp.Server/TypewriterApp.Server.csproj" />
+</Solution>

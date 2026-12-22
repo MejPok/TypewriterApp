@@ -1,0 +1,6 @@
+@TypewriterApp.Server_HostAddress = http://localhost:5013
+
+GET {{TypewriterApp.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
