@@ -47,7 +47,7 @@ function JoinPage(prop: JoinPageProps){
             return;
         }
 
-        prop.setPlayerToken(await response.json());
+        prop.setPlayerToken(await response.text());
 
         console.log("Successfully joined!");
         prop.setPageIndex(2);

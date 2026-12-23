@@ -14,6 +14,7 @@ namespace TypewriterApp.Server.WebSockets
             }
 
             using var socket = await context.WebSockets.AcceptWebSocketAsync();
+
             player.Socket = socket;
 
             var buffer = new byte[1024];
@@ -28,6 +29,9 @@ namespace TypewriterApp.Server.WebSockets
 
                     if (result.MessageType == WebSocketMessageType.Close)
                         break;
+
+
+
 
                     await socket.SendAsync(
                         new ArraySegment<byte>(buffer, 0, result.Count),
