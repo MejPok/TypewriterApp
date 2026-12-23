@@ -5,6 +5,7 @@ using System.Text.Json;
 using TypewriterApp.Server.Controllers;
 using TypewriterApp.Server.Models;
 using static System.Collections.Specialized.BitVector32;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TypewriterApp.Server.WebSockets
 {
@@ -83,6 +84,29 @@ namespace TypewriterApp.Server.WebSockets
                     player.IsReady = newIsReady;
                     Debug.WriteLine("new ready change");
                     await BroadcastMessage(player, "PlayerReadyChanged", new { playerName = player.Name, isReady = player.IsReady });
+
+                    var session = SessionController.gameSessions.FirstOrDefault(pair => pair.Value.playersJoined.Contains(player)).Value;
+                    bool everyoneIsReady = true;
+                    foreach (var playerInSession in session.playersJoined)
+                    {
+                        if (!playerInSession.IsReady)
+                        {
+                            everyoneIsReady = false;
+                            break;
+                        }
+                    }
+
+                    if (everyoneIsReady)
+                    {
+                        DateTimeOffset startTime = DateTimeOffset.UtcNow.AddSeconds(3);
+                        var gen = new TextGenerator();
+
+                        await BroadcastMessage(player, "GameStarting", new
+                        {
+                            startTime = startTime.ToUnixTimeMilliseconds(),
+                            typeText =  await gen.GenerateRandomWordsAsync(60)
+                        });
+                    }
 
                     break;
             }

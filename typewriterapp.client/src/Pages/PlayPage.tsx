@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import type { Player } from "../Types";
+import Lobby from "../Components/Lobby";
+import  Game from "../Components/Game";
 
 function PlayPage(prop: PlayPageProps){
     const socket = useRef<WebSocket | null>(null);
     const [players, setPlayers] = useState<Player[]>([]);
     const [ready, setReady] = useState<boolean>(false);
-
+    const [gameStarted, setGameStarted] = useState<boolean>(false);
+    const [startTime, setStartTime] = useState<number | null>(null);
+    const [countdown, setCountdown] = useState<number | null>(null);
+    const [typeText, setTypeText] = useState<string>("");
+ 
     useEffect(() => {
         socket.current = new WebSocket(
             `wss://localhost:7009/ws?playerToken=${prop.playerToken}`
@@ -44,7 +50,13 @@ function PlayPage(prop: PlayPageProps){
                                     : p
                             )
                         );
-            break;
+                        break;
+                    case "GameStarting":
+                        const startTime = message.data.startTime;
+                        const typeText = message.data.typeText;
+                        setTypeText(typeText);
+                        setStartTime(startTime);
+                        break;
                 }
         };
 
@@ -62,18 +74,36 @@ function PlayPage(prop: PlayPageProps){
         };
     }, [prop.playerToken]); //no idea why empty array
 
+    useEffect(() => {
+        if (!startTime) return;
+
+        const interval = setInterval(() => {
+            const remaining = startTime - Date.now();
+
+            if (remaining <= 0) {
+                setGameStarted(true);
+                setCountdown(0);
+                clearInterval(interval);
+            } else {
+                setCountdown(Math.ceil(remaining / 1000));
+            }
+
+        }, 50);
+
+        return () => clearInterval(interval);
+    }, [startTime]);
 
     const sendMessage = (type: string, data?: any) => {
-    if (socket.current?.readyState !== WebSocket.OPEN)
-        return;
+        if (socket.current?.readyState !== WebSocket.OPEN)
+            return;
 
-    const message = {
-        Type: type,
-        Data: data
+        const message = {
+            Type: type,
+            Data: data
+        };
+
+        socket.current.send(JSON.stringify(message));
     };
-
-    socket.current.send(JSON.stringify(message));
-};
 
     if(socket.current != null){
         socket.current.onopen = () => {
@@ -82,40 +112,25 @@ function PlayPage(prop: PlayPageProps){
     }
     
 
-    return <div>
-        <div className="">
-
-        </div>
-        <div className="w-5/6 border-2 text-center m-auto bg-cyan-50">
-            <h2>Room Code: {prop.roomCode}</h2>
-
-            <h2 className="text-3xl">Players</h2>
-
-            {players.map((player, index) => (
-                <div key={index} className="flex justify-between p-5">
-                    <h2 className="text-2xl">{player.name}</h2>
-
-                    <span>
-                        {player.isReady ? "Ready" : "Not ready"}
-                    </span>
+    return (
+        <div>
+            {gameStarted ? (
+                <Game players={players} sendMessage={sendMessage} typeText={typeText} />
+            ) : countdown !== null ? (
+                <div className="text-6xl font-bold text-center">
+                    {countdown === 0 ? "GO!" : countdown}
                 </div>
-            ))}
-
-            <button 
-                className="bg-cyan-600 text-white pl-10 pr-10 pt-4 pb-4 border-2 rounded-2xl
-                hover:scale-105 mb-2 hover:duration-200"
-
-                onClick={ () =>
-                    { 
-                        sendMessage("PlayerReady", {isReady: !ready});
-                        setReady(!ready);
-                    }}>
-                Ready
-            </button>
-
+            ) : (
+                <Lobby
+                    roomCode={prop.roomCode}
+                    players={players}
+                    sendMessage={sendMessage}
+                    ready={ready}
+                    setReady={setReady}
+                />
+            )}
         </div>
-
-    </div>
+    );
 }
 
 interface PlayPageProps{
