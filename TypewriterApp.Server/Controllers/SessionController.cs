@@ -26,7 +26,6 @@ namespace TypewriterApp.Server.Controllers
             {
                 return BadRequest();
             }
-            
         }
 
         [HttpPost("joinRoom")]
@@ -41,7 +40,9 @@ namespace TypewriterApp.Server.Controllers
 
                     gameSessions[roomCode].playersJoined.Add(newPlayer);
 
-                    return Ok("Joined succesfully");
+                    newPlayer.PlayerToken = Guid.NewGuid().ToString();
+
+                    return Ok(newPlayer.PlayerToken);
                 } else
                 {
                     return BadRequest("this session started already");
@@ -53,6 +54,7 @@ namespace TypewriterApp.Server.Controllers
             }
 
         }
+
 
         
     }

@@ -1,3 +1,5 @@
+using TypewriterApp.Server.Controllers;
+using TypewriterApp.Server.Models;
 using TypewriterApp.Server.WebSockets;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,8 +44,23 @@ app.UseAuthorization();
 
 app.Map("/ws", async context =>
 {
+    var token = context.Request.Query["playerToken"].ToString();
+
+    var player = SessionController.gameSessions
+        .Values
+        .SelectMany(s => s.playersJoined)
+        .FirstOrDefault(p => p.PlayerToken == token);
+
+    if (player == null)
+    {
+        context.Response.StatusCode = 401;
+        return;
+    }
+
     var handler = new WebSocketHandler();
-    await handler.Handle(context);
+    await handler.HandleAsync(context, player);
+
+    
 });
 
 app.MapControllers();

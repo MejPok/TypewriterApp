@@ -4,11 +4,13 @@ import { useState } from "react";
 interface JoinPageProps {
     setPageIndex: (index: number) => void;
     setRoomCode: (index: string) => void;
+    setPlayerName: (index: string) => void;
+    setPlayerToken: (index: string) => void;
+    playerName: string;
     roomCode: string;
 }
 
 function JoinPage(prop: JoinPageProps){
-    const [playerName, setPlayerName] = useState<string>("");
     const createRoom = async () => {
         const response = await fetch(
             "https://localhost:7009/api/session/createRoom",
@@ -33,7 +35,7 @@ function JoinPage(prop: JoinPageProps){
 
     const joinRoom = async (code: string = prop.roomCode) => {
         const response = await fetch(
-            `https://localhost:7009/api/session/joinRoom?roomCode=${code}&name=${encodeURIComponent(playerName)}`,
+            `https://localhost:7009/api/session/joinRoom?roomCode=${code}&name=${encodeURIComponent(prop.playerName)}`,
             {
                 method: "POST"
             }
@@ -44,6 +46,8 @@ function JoinPage(prop: JoinPageProps){
             console.log(error);
             return;
         }
+
+        prop.setPlayerToken(await response.json());
 
         console.log("Successfully joined!");
         prop.setPageIndex(2);
@@ -60,7 +64,7 @@ function JoinPage(prop: JoinPageProps){
             </label>
             <input 
                 className="w-1/2 h-1/6 border-2 border-cyan-700 bg-white text-center"
-                onChange={(e) => {setPlayerName(e.target.value)}}
+                onChange={(e) => {prop.setPlayerName(e.target.value)}}
             />
 
 

@@ -9,13 +9,17 @@ import PlayPage from './Pages/PlayPage.tsx';
 function App() {
     const [pageIndex, setPageIndex] = useState<number>(0);
     const [roomCode, setRoomCode] = useState<string>("");
+    const [playerName, setPlayerName] = useState<string>("");
+    const [playerToken, setPlayerToken] = useState<string>("");
+
     return <>
         <Navbar 
             pageIndex={pageIndex}
             setPageIndex={setPageIndex} />
+
         {pageIndex === 0 ? <MainPage setPageIndex={setPageIndex} /> : <></> }
-        {pageIndex === 1 ? <JoinPage setPageIndex={setPageIndex} setRoomCode={setRoomCode} roomCode={roomCode}/> : <></> }
-        {pageIndex === 2 ? <PlayPage /> : <></> }
+        {pageIndex === 1 ? <JoinPage setPlayerToken={setPlayerToken} playerName={playerName} setPlayerName={setPlayerName} setPageIndex={setPageIndex} setRoomCode={setRoomCode} roomCode={roomCode}/> : <></> }
+        {pageIndex === 2 ? <PlayPage playerToken={playerToken} playerName={playerName} roomCode={roomCode} /> : <></> }
 
 
     
