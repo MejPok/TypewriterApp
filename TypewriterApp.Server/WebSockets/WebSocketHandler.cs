@@ -1,4 +1,5 @@
-﻿using System.Net.WebSockets;
+﻿using System.Diagnostics;
+using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
 using TypewriterApp.Server.Controllers;
@@ -47,7 +48,7 @@ namespace TypewriterApp.Server.WebSockets
 
                         break;
 
-                    await DecideBasedOnMessage(result);
+                    await DecideBasedOnMessage(buffer , result, player);
                 }
             }
             finally
@@ -69,14 +70,39 @@ namespace TypewriterApp.Server.WebSockets
 
         }
 
-        public async Task DecideBasedOnMessage(WebSocketReceiveResult result)
+        public async Task DecideBasedOnMessage(byte[] buffer, WebSocketReceiveResult result, Player player)
         {
-            var buffer = new byte[1024];
-
             var messageText = Encoding.UTF8.GetString(buffer, 0, result.Count);
             var message = JsonSerializer.Deserialize<GameMessage>(messageText);
 
+            Debug.WriteLine($"Received message: {message.Type}");
+            switch (message.Type)
+            {
+                case "PlayerReady":
+                    bool newIsReady = message.Data.GetProperty("isReady").GetBoolean();
+                    player.IsReady = newIsReady;
+                    Debug.WriteLine("new ready change");
+                    await BroadcastMessage(player, "PlayerReadyChanged", new { playerName = player.Name, isReady = player.IsReady });
 
+                    break;
+            }
+
+        }
+
+        public async Task BroadcastMessage(
+            Player player,
+            string type,
+            object? data = null)
+        {
+            var session = SessionController.gameSessions.FirstOrDefault(pair => pair.Value.playersJoined.Contains(player)).Value;
+
+            foreach (var playerInSession in session.playersJoined)
+            {
+                if (playerInSession.Socket != null)
+                {
+                    await SendMessageAsync(playerInSession.Socket, type, data);
+                }
+            }
         }
 
         public async Task SendMessageAsync(

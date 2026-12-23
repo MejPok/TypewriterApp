@@ -58,16 +58,14 @@ app.Map("/ws", async context =>
 
     var socketHandler = new WebSocketHandler();
 
-    var session = SessionController.gameSessions.FirstOrDefault(pair => pair.Value.playersJoined.Contains(player)).Value;
 
-    foreach (var otherPlayers in session.playersJoined)
+    await socketHandler.BroadcastMessage(player, "PlayerJoined", new
     {
-        if(otherPlayers.Socket != null)
-        {
-            await socketHandler.SendMessageAsync(otherPlayers.Socket, "PlayerJoined", player.Name);
+        name = player.Name,
+        isReady = player.IsReady
+    });
 
-        }
-    }
+
 
     var handler = new WebSocketHandler();
     await handler.HandleAsync(context, player);
