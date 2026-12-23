@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TypewriterApp.Server.Models;
+using TypewriterApp.Server.WebSockets;
 
 namespace TypewriterApp.Server.Controllers
 {

@@ -38,9 +38,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 
 app.Map("/ws", async context =>
 {
@@ -55,6 +53,20 @@ app.Map("/ws", async context =>
     {
         context.Response.StatusCode = 401;
         return;
+    }
+
+
+    var socketHandler = new WebSocketHandler();
+
+    var session = SessionController.gameSessions.FirstOrDefault(pair => pair.Value.playersJoined.Contains(player)).Value;
+
+    foreach (var otherPlayers in session.playersJoined)
+    {
+        if(otherPlayers.Socket != null)
+        {
+            await socketHandler.SendMessageAsync(otherPlayers.Socket, "PlayerJoined", player.Name);
+
+        }
     }
 
     var handler = new WebSocketHandler();

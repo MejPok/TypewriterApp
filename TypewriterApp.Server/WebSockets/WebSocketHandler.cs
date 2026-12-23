@@ -1,5 +1,9 @@
 ﻿using System.Net.WebSockets;
+using System.Text;
+using System.Text.Json;
+using TypewriterApp.Server.Controllers;
 using TypewriterApp.Server.Models;
+using static System.Collections.Specialized.BitVector32;
 
 namespace TypewriterApp.Server.WebSockets
 {
@@ -18,6 +22,18 @@ namespace TypewriterApp.Server.WebSockets
             player.Socket = socket;
 
             var buffer = new byte[1024];
+
+            var session = SessionController.gameSessions.FirstOrDefault(pair => pair.Value.playersJoined.Contains(player)).Value;
+
+            await SendMessageAsync(
+                socket,
+                "PlayersSnapshot",
+                session.playersJoined.Select(p => new
+                {
+                    name = p.Name
+                })
+            );
+
             try
             {
                 while (socket.State == WebSocketState.Open)
@@ -28,25 +44,61 @@ namespace TypewriterApp.Server.WebSockets
                     );
 
                     if (result.MessageType == WebSocketMessageType.Close)
+
                         break;
 
-
-
-
-                    await socket.SendAsync(
-                        new ArraySegment<byte>(buffer, 0, result.Count),
-                        WebSocketMessageType.Text,
-                        true,
-                        CancellationToken.None
-                    );
+                    await DecideBasedOnMessage(result);
                 }
-            } finally
+            }
+            finally
             {
+
                 if (player.Socket == socket)
                     player.Socket = null;
 
+                session.playersJoined.Remove(player);
+
+                foreach(var playerInSession in session.playersJoined)
+                {
+                    if(playerInSession.Socket != null)
+                    {
+                        await SendMessageAsync(playerInSession.Socket, "PlayerLeft", player.Name);
+                    }
+                }
             }
-           
+
+        }
+
+        public async Task DecideBasedOnMessage(WebSocketReceiveResult result)
+        {
+            var buffer = new byte[1024];
+
+            var messageText = Encoding.UTF8.GetString(buffer, 0, result.Count);
+            var message = JsonSerializer.Deserialize<GameMessage>(messageText);
+
+
+        }
+
+        public async Task SendMessageAsync(
+            WebSocket socket,
+            string type,
+            object? data = null)
+        {
+            var message = new
+            {
+                type,
+                data
+            };
+
+            var json = JsonSerializer.Serialize(message); //serializes the gamemessage into json
+            var bytes = Encoding.UTF8.GetBytes(json);
+
+            await socket.SendAsync( //send the socked
+                bytes,
+                WebSocketMessageType.Text,
+                true,
+                CancellationToken.None
+            );
         }
     }
 }
