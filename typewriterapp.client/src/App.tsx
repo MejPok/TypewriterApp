@@ -4,6 +4,7 @@ import { MainPage } from './Pages';
 import Navbar from './Components/Navbar';
 import JoinPage from './Pages/JoinPage';
 import PlayPage from './Pages/PlayPage.tsx';
+import AboutPage from './Pages/AboutPage.tsx';
 
 
 function App() {
@@ -20,7 +21,7 @@ function App() {
         {pageIndex === 0 ? <MainPage setPageIndex={setPageIndex} /> : <></> }
         {pageIndex === 1 ? <JoinPage setPlayerToken={setPlayerToken} playerName={playerName} setPlayerName={setPlayerName} setPageIndex={setPageIndex} setRoomCode={setRoomCode} roomCode={roomCode}/> : <></> }
         {pageIndex === 2 ? <PlayPage playerToken={playerToken} playerName={playerName} roomCode={roomCode} /> : <></> }
-
+        {pageIndex === 10 ? <AboutPage /> : <></>}
             </div>
 
         <div className='bg-stone-200 h-[5vh] border-t-2 text-center items-center'>

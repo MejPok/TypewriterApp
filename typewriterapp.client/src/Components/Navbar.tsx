@@ -9,7 +9,7 @@ interface NavbarProps {
 const navbarItems = [
     { label: 'Home', index: 0 },
     { label: 'Play', index: 1 },
-    { label: 'About', index: 2 }
+    { label: 'About', index: 10 }
 ];
 
 function Navbar({ pageIndex, setPageIndex }: NavbarProps) {

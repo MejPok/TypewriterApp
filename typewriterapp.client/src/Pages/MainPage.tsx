@@ -15,10 +15,16 @@ function MainPage(prop: MainPageProps) {
                 hover:bg-cyan-200
                 transition-colors
                 cursor-pointer
+                duration-500
+                hover:scale-125
             "
         >
             Play
         </button>
+
+        <h1 className="mt-10">
+            <b>Race</b> your friends today and win! Compare your typing <b>speed</b>!
+        </h1>
 
 
     </div>
