@@ -10,6 +10,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Remove="wwwroot\dist\assets\index-44tfdrgd.js" />
+    <Content Remove="wwwroot\dist\assets\index-BBZZHIMI.css" />
+    <Content Remove="wwwroot\dist\favicon.svg" />
+    <Content Remove="wwwroot\dist\icons.svg" />
+    <Content Remove="wwwroot\dist\index.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Texts\wordsList.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.SpaProxy">
       <Version>10.*-*</Version>
@@ -20,6 +32,20 @@
     <ProjectReference Include="..\typewriterapp.client\typewriterapp.client.esproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\dist\assets\index-44tfdrgd.js" />
+    <None Include="wwwroot\dist\assets\index-BBZZHIMI.css" />
+    <None Include="wwwroot\dist\favicon.svg" />
+    <None Include="wwwroot\dist\icons.svg" />
+    <None Include="wwwroot\dist\index.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Texts\wordsList.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

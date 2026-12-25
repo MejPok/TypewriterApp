@@ -52,6 +52,10 @@ namespace TypewriterApp.Server.WebSockets
                     await DecideBasedOnMessage(buffer , result, player);
                 }
             }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"WEBSOCKET ERROR: {ex}");
+            }
             finally
             {
 

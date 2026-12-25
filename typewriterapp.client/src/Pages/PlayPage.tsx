@@ -16,7 +16,7 @@ function PlayPage(prop: PlayPageProps){
  
     useEffect(() => {
         socket.current = new WebSocket(
-            `wss://localhost:7009/ws?playerToken=${prop.playerToken}`
+            `wss://lukastypewriter.runasp.net/ws?playerToken=${prop.playerToken}`
         );
 
         socket.current.onopen = () => {

@@ -1,7 +1,7 @@
 <Solution>
   <Project Path="typewriterapp.client/typewriterapp.client.esproj">
-    <Build />
-    <Deploy />
+    <Build Solution="Release|*" />
+    <Deploy Solution="Release|*" />
   </Project>
   <Project Path="TypewriterApp.Server/TypewriterApp.Server.csproj" />
 </Solution>

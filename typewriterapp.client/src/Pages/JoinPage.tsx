@@ -20,7 +20,7 @@ function JoinPage(prop: JoinPageProps){
         }
 
         const response = await fetch(
-            "https://localhost:7009/api/session/createRoom",
+            "https://lukastypewriter.runasp.net/api/session/createRoom",
             {
                 method: "POST"
             }
@@ -48,7 +48,7 @@ function JoinPage(prop: JoinPageProps){
         }
 
         const response = await fetch(
-            `https://localhost:7009/api/session/joinRoom?roomCode=${code}&name=${encodeURIComponent(prop.playerName)}`,
+            `https://lukastypewriter.runasp.net/api/session/joinRoom?roomCode=${code}&name=${encodeURIComponent(prop.playerName)}`,
             {
                 method: "POST"
             }
