@@ -9,6 +9,8 @@ namespace TypewriterApp.Server.Models
         public string PlayerToken;
         public WebSocket? Socket;
         public bool IsReady = false;
+        public bool Completed = false;
+        public int CompletedOrder;
 
     }
 }

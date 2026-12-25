@@ -16,11 +16,18 @@ function App() {
         <Navbar 
             pageIndex={pageIndex}
             setPageIndex={setPageIndex} />
-
+            <div className='h-screen'>
         {pageIndex === 0 ? <MainPage setPageIndex={setPageIndex} /> : <></> }
         {pageIndex === 1 ? <JoinPage setPlayerToken={setPlayerToken} playerName={playerName} setPlayerName={setPlayerName} setPageIndex={setPageIndex} setRoomCode={setRoomCode} roomCode={roomCode}/> : <></> }
         {pageIndex === 2 ? <PlayPage playerToken={playerToken} playerName={playerName} roomCode={roomCode} /> : <></> }
 
+            </div>
+
+        <div className='bg-stone-200 h-[5vh] border-t-2 text-center items-center'>
+            <h2>
+                App by lukasprogram, 2026-2027
+            </h2>
+        </div>
 
     
     </>

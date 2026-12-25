@@ -11,7 +11,14 @@ interface JoinPageProps {
 }
 
 function JoinPage(prop: JoinPageProps){
+    const [error, setError] = useState<string>("");
+
     const createRoom = async () => {
+        if(prop.playerName.length < 4){
+            setError("Name has to be atleast four characters long");
+            return;
+        }
+
         const response = await fetch(
             "https://localhost:7009/api/session/createRoom",
             {
@@ -21,6 +28,7 @@ function JoinPage(prop: JoinPageProps){
 
         if (!response.ok) {
             console.log(await response.text());
+            setError(await response.text());
             return;
         }
 
@@ -34,6 +42,11 @@ function JoinPage(prop: JoinPageProps){
     };
 
     const joinRoom = async (code: string = prop.roomCode) => {
+        if(prop.playerName.length < 4){
+            setError("Name has to be atleast four characters long");
+            return;
+        }
+
         const response = await fetch(
             `https://localhost:7009/api/session/joinRoom?roomCode=${code}&name=${encodeURIComponent(prop.playerName)}`,
             {
@@ -44,6 +57,7 @@ function JoinPage(prop: JoinPageProps){
         if (!response.ok) {
             const error = await response.text();
             console.log(error);
+            setError("Coudnt find a valid room");
             return;
         }
 
@@ -63,39 +77,22 @@ function JoinPage(prop: JoinPageProps){
                 Name:
             </label>
             <input 
-                className="w-1/2 h-1/6 border-2 border-cyan-700 bg-white text-center"
+                className="w-1/2 h-1/6 border-2
+                 border-cyan-700 bg-white text-center
+                 mb-4"
                 onChange={(e) => {prop.setPlayerName(e.target.value)}}
             />
 
-
-            <button
-            className="
-                mt-6 mx-auto
-                w-full max-w-sm h-14
-                rounded-lg
-                bg-cyan-100
-                border border-cyan-900
-                text-cyan-950
-                text-xl font-medium
-                hover:bg-cyan-200
-                transition-colors
-                cursor-pointer
-                mb-20
-
-            "
-            onClick={() => { createRoom(); }}
-        >
-            Create Room
-        </button>
-
-        <label className="text-2xl block">
+            <label className="text-2xl block">
                 Join room code:
         </label>
 
         <input 
-                className="w-1/2 h-1/6 border-2 border-cyan-700 bg-white text-center "
+                className="w-1/2 h-1/6 border-2
+                 border-cyan-700 bg-white text-center
+                 mb-4 "
                 onChange={(e) => {prop.setRoomCode(e.target.value + "")}}
-            />
+        />
 
         <button
             className="
@@ -109,12 +106,40 @@ function JoinPage(prop: JoinPageProps){
                 hover:bg-cyan-200
                 transition-colors
                 cursor-pointer
+                mb-10
             "
             onClick={() => { joinRoom(); }}
 
         >
             Join Room
         </button>
+
+        <div className="border-2">
+
+        </div>
+        <button
+            className="
+                mt-6 mx-auto
+                w-full max-w-sm h-14
+                rounded-lg
+                bg-cyan-100
+                border border-cyan-900
+                text-cyan-950
+                text-xl font-medium
+                hover:bg-cyan-200
+                transition-colors
+                cursor-pointer
+                
+
+            "
+            onClick={() => { createRoom(); }}
+        >
+            Create Room
+        </button>
+
+        <h2 className="text-red-500 text-2xl font-sans">
+            {error}
+        </h2>
         </div>
     </div> 
 }

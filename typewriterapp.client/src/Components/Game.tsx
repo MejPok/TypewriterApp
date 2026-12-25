@@ -8,7 +8,9 @@ interface GameProps {
 }
 
 export default function Game(prop: GameProps) {
+    const [completed, setCompleted] = useState<boolean>(false);
     const text = prop.typeText;
+
 
     const [userInput, setUserInput] = useState("");
 
@@ -19,12 +21,17 @@ export default function Game(prop: GameProps) {
         ).length;
 
         const progress = (correctCharacters / text.length) * 100;
-        console.log("Progress:", progress);
-        
-        prop.sendMessage("UpdateProgress", {
-            progress: progress
-        });
+        console.log("Progress:",  progress);
 
+        if(!completed){
+            prop.sendMessage("UpdateProgress", {
+                progress: progress
+            });
+        }
+        
+        if(Math.round(progress) == 100){
+            setCompleted(true);
+        }
     }, 200);
 
     return () => clearInterval(interval);
@@ -40,6 +47,8 @@ export default function Game(prop: GameProps) {
                 <div className="text-white">
                     {prop.players.map((player, index) => (
                         <div key={index} className="flex justify-between p-5">
+                            {player.completed ? <h2>{player.finishedOrder}</h2> : <></>}
+                            
                             <h2 className="text-2xl">{player.name}</h2>
                             <h2> progress: {Math.round( player.progress) } %</h2>
                         </div> 
@@ -62,7 +71,7 @@ export default function Game(prop: GameProps) {
                                 color = "text-white";
                             } else {
                                 color = "text-red-500";
-                                displayChar = char === " " ? "_" : userInput[index];
+                                displayChar = userInput[index] === " " ? "_" : userInput[index];
                             }
                         }
 

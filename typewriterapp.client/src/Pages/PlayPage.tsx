@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Player } from "../Types";
 import Lobby from "../Components/Lobby";
 import  Game from "../Components/Game";
+import GameEndPage from "./GameEndPage";
 
 function PlayPage(prop: PlayPageProps){
     const socket = useRef<WebSocket | null>(null);
@@ -11,6 +12,7 @@ function PlayPage(prop: PlayPageProps){
     const [startTime, setStartTime] = useState<number | null>(null);
     const [countdown, setCountdown] = useState<number | null>(null);
     const [typeText, setTypeText] = useState<string>("");
+    const [gameFinished, setGameFinished] = useState<boolean>(false);
  
     useEffect(() => {
         socket.current = new WebSocket(
@@ -67,6 +69,20 @@ function PlayPage(prop: PlayPageProps){
                             )
                         );
 
+                        break;
+                    case "PlayerFinished":
+                        console.log("Player finished:", message);
+
+                        setPlayers(prev =>
+                            prev.map(p =>
+                                p. name === message.data.playerName
+                                    ? { ...p, completed: true, finishedOrder: message.data.order }
+                                    : p
+                            )
+                        );
+                        break;
+                    case "GameOver":
+                        setGameFinished(true);
                         break;
                 }
         };
@@ -126,7 +142,13 @@ function PlayPage(prop: PlayPageProps){
     return (
         <div>
             {gameStarted ? (
-                <Game players={players} sendMessage={sendMessage} typeText={typeText} />
+                gameFinished ? (
+                    <>
+                    <GameEndPage players={players}/>
+                    </>
+                ) : (
+                    <Game players={players} sendMessage={sendMessage} typeText={typeText} />
+                )
             ) : countdown !== null ? (
                 <div className="text-6xl font-bold text-center">
                     {countdown === 0 ? "GO!" : countdown}

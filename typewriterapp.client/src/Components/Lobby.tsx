@@ -6,9 +6,9 @@ function Lobby(prop: LobbyProps) {
 
         </div>
         <div className="w-5/6 border-2 text-center m-auto bg-cyan-50">
-            <h2>Room Code: {prop.roomCode}</h2>
+            <h2>Room Code: <span className="font-bold"> {prop.roomCode} </span></h2>
 
-            <h2 className="text-3xl">Players</h2>
+            <h2 className="text-3xl">Players in room</h2>
 
             {prop.players.map((player, index) => (
                 <div key={index} className="flex justify-between p-5">

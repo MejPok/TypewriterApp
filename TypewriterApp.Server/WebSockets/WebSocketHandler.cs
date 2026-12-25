@@ -114,6 +114,31 @@ namespace TypewriterApp.Server.WebSockets
                     player.Progress = progressPercentage;
                     Debug.WriteLine($"{player.Name} reached progress {progressPercentage}");
 
+                    if(((int)progressPercentage) == 100)
+                    {
+                        Debug.WriteLine("Player finished");
+                        player.Completed = true;
+                        var sessionPlayer = SessionController.gameSessions.FirstOrDefault(pair => pair.Value.playersJoined.Contains(player)).Value;
+                        player.CompletedOrder = sessionPlayer.playersJoined.Max(p => p.CompletedOrder) + 1;
+                        await BroadcastMessage(player,"PlayerFinished", new {playerName = player.Name, order = player.CompletedOrder});
+
+                        bool everyoneFinished = true;
+                        foreach(var p in sessionPlayer.playersJoined)
+                        {
+                            if (!p.Completed)
+                            {
+                                everyoneFinished = false;
+                                break;
+                            }
+                        }
+
+                        if (everyoneFinished)
+                        {
+                            await BroadcastMessage(player, "GameOver");
+
+                        }
+                    }
+
                     await BroadcastMessage(player, "PlayerProgressChanged", new { playerName = player.Name, progress = player.Progress  } );
 
 
