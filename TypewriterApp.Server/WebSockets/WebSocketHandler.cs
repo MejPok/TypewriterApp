@@ -109,6 +109,15 @@ namespace TypewriterApp.Server.WebSockets
                     }
 
                     break;
+                case "UpdateProgress":
+                    decimal progressPercentage = message.Data.GetProperty("progress").GetDecimal();
+                    player.Progress = progressPercentage;
+                    Debug.WriteLine($"{player.Name} reached progress {progressPercentage}");
+
+                    await BroadcastMessage(player, "PlayerProgressChanged", new { playerName = player.Name, progress = player.Progress  } );
+
+
+                    break;
             }
 
         }

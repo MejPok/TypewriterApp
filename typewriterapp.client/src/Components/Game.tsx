@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { Player } from "../Types";
 
 interface GameProps {
@@ -13,18 +12,47 @@ export default function Game(prop: GameProps) {
 
     const [userInput, setUserInput] = useState("");
 
+    useEffect(() => {
+    const interval = setInterval(() => {
+        const correctCharacters = userInput.split("").filter(
+            (char, index) => char === text[index]
+        ).length;
+
+        const progress = (correctCharacters / text.length) * 100;
+        console.log("Progress:", progress);
+        
+        prop.sendMessage("UpdateProgress", {
+            progress: progress
+        });
+
+    }, 200);
+
+    return () => clearInterval(interval);
+}, [userInput, text, prop.sendMessage]);
+
+    
     return (
         <div
             className="min-h-screen bg-[#15171b] flex items-center justify-center p-8"
             onClick={() => document.getElementById("typing-input")?.focus()}
         >
             <div className="max-w-4xl w-full">
+                <div className="text-white">
+                    {prop.players.map((player, index) => (
+                        <div key={index} className="flex justify-between p-5">
+                            <h2 className="text-2xl">{player.name}</h2>
+                            <h2> progress: {Math.round( player.progress) } %</h2>
+                        </div> 
+                    ))}
+                </div>
 
                 <div className="text-gray-500 text-sm mb-6">
                     Typing Test
                 </div>
 
-                <div className="font-mono text-2xl leading-relaxed whitespace-pre-wrap break-words select-none">
+                
+
+                <div className="font-mono text-2xl leading-relaxed whitespace-pre-wrap wrap-break-word select-none">
                     {text.split("").map((char, index) => {
                         let color = "text-gray-600";
                         let displayChar = char;
@@ -34,14 +62,14 @@ export default function Game(prop: GameProps) {
                                 color = "text-white";
                             } else {
                                 color = "text-red-500";
-                                displayChar = userInput[index];
+                                displayChar = char === " " ? "_" : userInput[index];
                             }
                         }
 
                         return (
                             <span key={index} className={color}>
                                 {index === userInput.length && (
-                                    <span className="inline-block w-[2px] h-7 bg-cyan-400 animate-pulse align-middle -ml-[2px]" />
+                                    <span className="inline-block w-0.5 h-7 bg-cyan-400 animate-pulse align-middle -ml-0.5" />
                                 )}
                                 {displayChar}
                             </span>

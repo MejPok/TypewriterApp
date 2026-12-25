@@ -57,6 +57,17 @@ function PlayPage(prop: PlayPageProps){
                         setTypeText(typeText);
                         setStartTime(startTime);
                         break;
+                    case "PlayerProgressChanged":
+                        console.log("Received progress:", message);
+                        setPlayers(prev =>
+                            prev.map(p =>
+                                p. name === message.data.playerName
+                                    ? { ...p, progress: message.data.progress }
+                                    : p
+                            )
+                        );
+
+                        break;
                 }
         };
 
