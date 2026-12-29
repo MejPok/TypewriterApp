@@ -9,6 +9,7 @@ namespace TypewriterApp.Server.Controllers
     public class SessionController : Controller
     {
         public static Dictionary<int, GameSession> gameSessions = new();
+        [HttpGet]
         public IActionResult Index()
         {
             return View();
