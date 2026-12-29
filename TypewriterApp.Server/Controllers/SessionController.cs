@@ -15,10 +15,13 @@ namespace TypewriterApp.Server.Controllers
         }
 
         [HttpPost("createRoom")]
-        public async Task<IActionResult> CreateRoom()
+        public async Task<IActionResult> CreateRoom(int wordCount)
         {
             var newSession = new GameSession();
             var roomcode = Random.Shared.Next(1000, 10000);
+
+            newSession.NumberOfWords = wordCount;
+            
             if (!gameSessions.ContainsKey(roomcode)){
                 newSession.roomCode = roomcode;
                 gameSessions.Add(newSession.roomCode, newSession);

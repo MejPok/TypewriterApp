@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { Player } from "../Types";
 
 interface GameProps {
@@ -14,6 +14,19 @@ export default function Game(prop: GameProps) {
 
     const [userInput, setUserInput] = useState("");
 
+    const startTime = useRef<number | null>(null);
+    const [wpm, setWpm] = useState(0);
+
+    function calculateWpm(charactersTyped: number) {
+        if (startTime.current === null) return;
+
+        const elapsedMinutes = (Date.now() - startTime.current) / 60000;
+
+        if (elapsedMinutes <= 0) return;
+
+        setWpm(Math.round(charactersTyped / 5 / elapsedMinutes));
+    }
+
     useEffect(() => {
     const interval = setInterval(() => {
         const correctCharacters = userInput.split("").filter(
@@ -21,6 +34,7 @@ export default function Game(prop: GameProps) {
         ).length;
 
         const progress = (correctCharacters / text.length) * 100;
+        calculateWpm(correctCharacters);
         console.log("Progress:",  progress);
 
         if(!completed){

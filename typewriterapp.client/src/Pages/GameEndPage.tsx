@@ -8,6 +8,7 @@ function GameEndPage(prop: GameEndProps){
             </h1>
 
             <div className="w-4/6 m-auto border-2 rounded-2xl">
+            
                 {prop.players
                     .sort((a, b) => a.finishedOrder - b.finishedOrder)
                     .map((player, index) => (

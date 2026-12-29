@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { Button } from "../Components/Button";
 
 interface JoinPageProps {
     setPageIndex: (index: number) => void;
@@ -12,6 +13,8 @@ interface JoinPageProps {
 
 function JoinPage(prop: JoinPageProps){
     const [error, setError] = useState<string>("");
+    const [wordCount, setWordCount] = useState<number>(0);
+
 
     const createRoom = async () => {
         if(prop.playerName.length < 4){
@@ -19,8 +22,13 @@ function JoinPage(prop: JoinPageProps){
             return;
         }
 
+        const url =
+            window.location.hostname === "localhost"
+                ? "https://localhost:7009"
+                : "https://lukastypewriter.runasp.net";
+
         const response = await fetch(
-            "https://lukastypewriter.runasp.net/api/session/createRoom",
+            `${url}/api/session/createRoom?wordCount=${wordCount}`,
             {
                 method: "POST"
             }
@@ -47,8 +55,13 @@ function JoinPage(prop: JoinPageProps){
             return;
         }
 
+        const url =
+            window.location.hostname === "localhost"
+                ? "https://localhost:7009"
+                : "https://lukastypewriter.runasp.net";
+
         const response = await fetch(
-            `https://lukastypewriter.runasp.net/api/session/joinRoom?roomCode=${code}&name=${encodeURIComponent(prop.playerName)}`,
+            `${url}/api/session/joinRoom?roomCode=${code}&name=${encodeURIComponent(prop.playerName)}`,
             {
                 method: "POST"
             }
@@ -73,73 +86,51 @@ function JoinPage(prop: JoinPageProps){
         className="text-center content-center w-1/2 m-auto
          bg-cyan-50 border-2 p-4"
         >
-            <label className="text-2xl block">
+            <label className="text-2xl block mb-2">
                 Name:
             </label>
             <input 
                 className="w-1/2 h-1/6 border-2
                  border-cyan-700 bg-white text-center
-                 mb-4"
+                 mb-4 block m-auto"
+                 placeholder="Your name"
                 onChange={(e) => {prop.setPlayerName(e.target.value)}}
             />
 
-            <label className="text-2xl block">
-                Join room code:
-        </label>
+            <div className="border-2">
+            </div>
 
-        <input 
-                className="w-1/2 h-1/6 border-2
-                 border-cyan-700 bg-white text-center
-                 mb-4 "
-                onChange={(e) => {prop.setRoomCode(e.target.value + "")}}
-        />
+            <div className="flex justify-between p-4">
+                <div>
+                    <label className="text-2xl block mb-2">
+                        Join room code:
+                    </label>
 
-        <button
-            className="
-                mt-2 mx-auto
-                w-full max-w-sm h-14
-                rounded-lg
-                bg-cyan-100
-                border border-cyan-900
-                text-cyan-950
-                text-xl font-medium
-                hover:bg-cyan-200
-                transition-colors
-                cursor-pointer
-                mb-10
-            "
-            onClick={() => { joinRoom(); }}
+                    <input 
+                        className="w-1/2 h-1/6 border-2
+                        border-cyan-700 bg-white text-center
+                        mt-4 block m-auto"
+                        placeholder="Room code"
+                        onChange={(e) => {prop.setRoomCode(e.target.value + "")}}
+                    />
 
-        >
-            Join Room
-        </button>
-
-        <div className="border-2">
-
-        </div>
-        <button
-            className="
-                mt-6 mx-auto
-                w-full max-w-sm h-14
-                rounded-lg
-                bg-cyan-100
-                border border-cyan-900
-                text-cyan-950
-                text-xl font-medium
-                hover:bg-cyan-200
-                transition-colors
-                cursor-pointer
+                    <Button content="Join Room" onClicked={() => {joinRoom() }}/>
+                </div>
                 
+                <div>
+                    <label className="text-2xl block mb-2">
+                        Words count:
+                    </label>
+                    <input className="w-1/2 h-1/6 bg-white border-2 border-cyan-900 
+                    mt-4 text-center block m-auto" placeholder="Number" type="number"
+                    onChange={(e) => {setWordCount(parseInt(e.target.value))}}
+                    />
+                    <Button content="Create Room" onClicked={() => { createRoom() }}/>
 
-            "
-            onClick={() => { createRoom(); }}
-        >
-            Create Room
-        </button>
+                </div>
 
-        <h2 className="text-red-500 text-2xl font-sans">
-            {error}
-        </h2>
+            </div >
+
         </div>
     </div> 
 }

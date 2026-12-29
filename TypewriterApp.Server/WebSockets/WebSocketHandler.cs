@@ -72,7 +72,6 @@ namespace TypewriterApp.Server.WebSockets
                     }
                 }
             }
-
         }
 
         public async Task DecideBasedOnMessage(byte[] buffer, WebSocketReceiveResult result, Player player)
@@ -108,7 +107,7 @@ namespace TypewriterApp.Server.WebSockets
                         await BroadcastMessage(player, "GameStarting", new
                         {
                             startTime = startTime.ToUnixTimeMilliseconds(),
-                            typeText =  await gen.GenerateRandomWordsAsync(60)
+                            typeText =  await gen.GenerateRandomWordsAsync(session.NumberOfWords)
                         });
                     }
 

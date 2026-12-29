@@ -1,9 +1,16 @@
+import githubLogo from "../images/github.png";
+
 function AboutPage(){
     return (
-        <div className="m-auto w-4/6">
+        <div className="m-auto w-4/6 text-center">
             <h2>
-                This page was made by lukasprogram for tenth week of hackclubs Terra project.
+                This page was made by lukasprogram for tenth week of hackclubs Terra project. (and eleventh)
             </h2>
+            <a href="https://github.com/MejPok" target="_blank" rel="noopener noreferrer"
+                className="w-15 m-auto"
+                >
+                    <img src={githubLogo} alt="GitHub"  className="inline-block w-15"/>
+                </a>
         </div>
     )
 }

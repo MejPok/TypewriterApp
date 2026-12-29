@@ -15,8 +15,13 @@ function PlayPage(prop: PlayPageProps){
     const [gameFinished, setGameFinished] = useState<boolean>(false);
  
     useEffect(() => {
+        const url =
+            window.location.hostname === "localhost"
+                ? "wss://localhost:7009/ws"
+                : "wss://lukastypewriter.runasp.net/ws";
+
         socket.current = new WebSocket(
-            `wss://lukastypewriter.runasp.net/ws?playerToken=${prop.playerToken}`
+            `${url}?playerToken=${prop.playerToken}`
         );
 
         socket.current.onopen = () => {
