@@ -5,6 +5,7 @@ import Navbar from './Components/Navbar';
 import JoinPage from './Pages/JoinPage';
 import PlayPage from './Pages/PlayPage.tsx';
 import AboutPage from './Pages/AboutPage.tsx';
+import CreatePracticeRange from './Pages/CreatePracticePage.tsx';
 
 
 function App() {
@@ -17,11 +18,14 @@ function App() {
         <Navbar 
             pageIndex={pageIndex}
             setPageIndex={setPageIndex} />
-            <div className='h-screen'>
+            <div className='h-screen animated-background min-h-screen'>
+
         {pageIndex === 0 ? <MainPage setPageIndex={setPageIndex} /> : <></> }
         {pageIndex === 1 ? <JoinPage setPlayerToken={setPlayerToken} playerName={playerName} setPlayerName={setPlayerName} setPageIndex={setPageIndex} setRoomCode={setRoomCode} roomCode={roomCode}/> : <></> }
         {pageIndex === 2 ? <PlayPage playerToken={playerToken} playerName={playerName} roomCode={roomCode} /> : <></> }
         {pageIndex === 10 ? <AboutPage /> : <></>}
+        {pageIndex === 11 ? <CreatePracticeRange /> : <></>}
+
             </div>
 
         <div className='bg-stone-200 h-[5vh] border-t-2 text-center items-center'>

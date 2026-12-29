@@ -9,8 +9,9 @@ function AboutPage(){
             <a href="https://github.com/MejPok" target="_blank" rel="noopener noreferrer"
                 className="w-15 m-auto"
                 >
-                    <img src={githubLogo} alt="GitHub"  className="inline-block w-15"/>
-                </a>
+                    <img src={githubLogo} alt="GitHub"  className="inline-block w-15 mt-8
+                    hover:scale-110"/>
+            </a>
         </div>
     )
 }

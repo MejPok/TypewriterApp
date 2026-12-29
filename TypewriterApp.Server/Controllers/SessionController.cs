@@ -20,7 +20,13 @@ namespace TypewriterApp.Server.Controllers
             var newSession = new GameSession();
             var roomcode = Random.Shared.Next(1000, 10000);
 
-            newSession.NumberOfWords = wordCount;
+            if (wordCount > 0)
+            {
+                newSession.NumberOfWords = wordCount;
+            } else
+            {
+                newSession.NumberOfWords = 30;
+            }
             
             if (!gameSessions.ContainsKey(roomcode)){
                 newSession.roomCode = roomcode;
@@ -57,6 +63,13 @@ namespace TypewriterApp.Server.Controllers
                 return BadRequest("session with this roomcode doesnt exist");
             }
 
+        }
+
+        [HttpGet("practice")]
+        public async Task<IActionResult> PracticeWords(int wordCount)
+        {
+            var gen = new TextGenerator();
+            return Ok(await gen.GenerateRandomWordsAsync(wordCount));
         }
 
 

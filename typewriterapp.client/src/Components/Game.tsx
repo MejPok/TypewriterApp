@@ -70,7 +70,7 @@ export default function Game(prop: GameProps) {
                 </div>
 
                 <div className="text-gray-500 text-sm mb-6">
-                    Typing Test
+                    Typewriter
                 </div>
 
                 

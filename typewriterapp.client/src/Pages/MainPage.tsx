@@ -1,3 +1,5 @@
+import { Button } from "../Components/Button";
+
 function MainPage(prop: MainPageProps) {
     return <div className="text-center">
         <h1 className="text-5xl"> Welcome to lukasprograms typewriter!</h1>
@@ -21,6 +23,8 @@ function MainPage(prop: MainPageProps) {
         >
             Play
         </button>
+
+        <Button content="Practice" onClicked={() => {prop.setPageIndex(11)}}/>
 
         <h1 className="mt-10">
             <b>Race</b> your friends today and win! Compare your typing <b>speed</b>!

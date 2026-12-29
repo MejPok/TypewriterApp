@@ -7,3 +7,25 @@ th, td {
     padding-left: 1rem;
     padding-right: 1rem;
 }
+
+@keyframes gradientMove {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+.animated-background {
+    background: linear-gradient(
+        120deg,
+        #ffffff,
+        #f1f1f1,
+        #e5e5e5,
+        #ffffff
+    );
+    background-size: 300% 300%;
+    animation: gradientMove 25s ease-in-out infinite;
+    min-height: 100vh;
+}
