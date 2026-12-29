@@ -30,7 +30,8 @@ function JoinPage(prop: JoinPageProps){
         const response = await fetch(
             `${url}/api/session/createRoom?wordCount=${wordCount}`,
             {
-                method: "POST"
+                method: "POST",
+                credentials: "include"
             }
         );
 
@@ -63,7 +64,8 @@ function JoinPage(prop: JoinPageProps){
         const response = await fetch(
             `${url}/api/session/joinRoom?roomCode=${code}&name=${encodeURIComponent(prop.playerName)}`,
             {
-                method: "POST"
+                method: "POST",
+                credentials: "include"
             }
         );
 

@@ -2,6 +2,7 @@
 using TypewriterApp.Server.Models;
 using TypewriterApp.Server.WebSockets;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TypewriterApp.Server.Controllers
 {
@@ -49,6 +50,8 @@ namespace TypewriterApp.Server.Controllers
                 {
                     var newPlayer = new Player();
                     newPlayer.Name = name;
+
+                    newPlayer.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier); //gets logged in users id
 
                     gameSessions[roomCode].playersJoined.Add(newPlayer);
 
