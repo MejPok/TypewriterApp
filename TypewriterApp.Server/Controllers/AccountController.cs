@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
+using TypewriterApp.Server.DB;
 using TypewriterApp.Server.Models;
 
 namespace TypewriterApp.Server.Controllers
@@ -10,10 +12,15 @@ namespace TypewriterApp.Server.Controllers
     public class AccountController : ControllerBase
     {
         private readonly UserManager<IdentityUser> _userManager;  //manages users
+        private readonly SignInManager<IdentityUser> _singInManager;  //manages sing in
+        private readonly ApplicationDbContext _context; //database queries
 
-        public AccountController(UserManager<IdentityUser> userManager)
+
+        public AccountController(UserManager<IdentityUser> userManager, SignInManager<IdentityUser> signInManager, ApplicationDbContext context)
         {
             _userManager = userManager;
+            _singInManager = signInManager;
+            _context = context;
         }
 
         [HttpPost("register")]
@@ -31,7 +38,41 @@ namespace TypewriterApp.Server.Controllers
             {
                 return BadRequest(result.Errors);
             }
+
+            var statistics = new PlayerStatistics
+            {
+                UserId = user.Id,
+                GamesWon = 0
+            };
+            _context.PlayerStatistics.Add(statistics);
+            await _context.SaveChangesAsync();
             return Ok();
+        }
+
+        [AllowAnonymous]
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(Models.LoginRequest request)
+        {
+            var result = await _singInManager.PasswordSignInAsync(
+                request.Username,
+                request.Password,
+                true,
+                false
+                );
+
+            if (!result.Succeeded)
+                return Unauthorized("Invalid username or password");
+
+            return Ok("Success logging in");
+
+        }
+
+        [Authorize]
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            await _singInManager.SignOutAsync();
+            return Ok("Logged out.");
         }
     }
 }

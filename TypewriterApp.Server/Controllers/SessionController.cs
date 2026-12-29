@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TypewriterApp.Server.Models;
 using TypewriterApp.Server.WebSockets;
+using System.Security.Claims;
 
 namespace TypewriterApp.Server.Controllers
 {
