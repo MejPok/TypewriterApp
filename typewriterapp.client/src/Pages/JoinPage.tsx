@@ -18,11 +18,6 @@ function JoinPage(prop: JoinPageProps){
 
 
     const createRoom = async () => {
-        if(prop.playerName.length < 4){
-            setError("Name has to be atleast four characters long");
-            return;
-        }
-
         const url =
             window.location.hostname === "localhost"
                 ? "https://localhost:7009"
@@ -52,9 +47,11 @@ function JoinPage(prop: JoinPageProps){
     };
 
     const joinRoom = async (code: string = prop.roomCode) => {
-        if(prop.playerName.length < 4){
-            setError("Name has to be atleast four characters long");
-            return;
+        if(!prop.loggedInUser){
+            if(prop.playerName.length < 4){
+                setError("Name has to be atleast four characters long");
+                return;
+            }
         }
 
         const url =
@@ -62,8 +59,10 @@ function JoinPage(prop: JoinPageProps){
                 ? "https://localhost:7009"
                 : "https://lukastypewriter.runasp.net";
 
+        const name = (prop.loggedInUser ? prop.loggedInUser : prop.playerName);
+
         const response = await fetch(
-            `${url}/api/session/joinRoom?roomCode=${code}&name=${encodeURIComponent(prop.playerName)}`,
+            `${url}/api/session/joinRoom?roomCode=${code}&name=${encodeURIComponent(name)}`,
             {
                 method: "POST",
                 credentials: "include"
@@ -89,19 +88,21 @@ function JoinPage(prop: JoinPageProps){
         className="text-center content-center w-1/2 m-auto
          bg-cyan-50 border-2 p-4"
         >
-            <label className="text-2xl block mb-2">
-                Name:
-            </label>
-            <input 
-                className="w-1/2 h-1/6 border-2
-                 border-cyan-700 bg-white text-center
-                 mb-4 block m-auto"
-                 placeholder="Your name"
-                onChange={(e) => {prop.setPlayerName(e.target.value)}}
-            />
+            {prop.loggedInUser ? <h2> Logged in as {prop.loggedInUser}</h2> : <>
+                <label className="text-2xl block mb-2">
+                    Name:
+                </label>
+                <input 
+                    className="w-1/2 h-1/6 border-2
+                    border-cyan-700 bg-white text-center
+                    mb-4 block m-auto"
+                    placeholder="Your name"
+                    onChange={(e) => {prop.setPlayerName(e.target.value)}}
+                />
 
-            <div className="border-2">
-            </div>
+                <div className="border-2">
+                </div>
+            </>}
 
             <div className="flex justify-between p-4">
                 <div>

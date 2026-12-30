@@ -19,13 +19,14 @@ namespace TypewriterApp.Server.WebSockets
                 return;
             }
 
+
             using var socket = await context.WebSockets.AcceptWebSocketAsync();
 
             player.Socket = socket;
 
             var buffer = new byte[1024];
 
-            var session = SessionController.gameSessions.FirstOrDefault(pair => pair.Value.playersJoined.Contains(player)).Value;
+            var session = GetSession(player);
 
             await SendMessageAsync(
                 socket,
@@ -60,15 +61,17 @@ namespace TypewriterApp.Server.WebSockets
             {
 
                 if (player.Socket == socket)
+                {
                     player.Socket = null;
 
-                session.playersJoined.Remove(player);
+                    session.playersJoined.Remove(player);
 
-                foreach(var playerInSession in session.playersJoined)
-                {
-                    if(playerInSession.Socket != null)
+                    foreach (var playerInSession in session.playersJoined)
                     {
-                        await SendMessageAsync(playerInSession.Socket, "PlayerLeft", player.Name);
+                        if (playerInSession.Socket != null)
+                        {
+                            await SendMessageAsync(playerInSession.Socket, "PlayerLeft", player.Name);
+                        }
                     }
                 }
             }
@@ -88,7 +91,7 @@ namespace TypewriterApp.Server.WebSockets
                     Debug.WriteLine("new ready change");
                     await BroadcastMessage(player, "PlayerReadyChanged", new { playerName = player.Name, isReady = player.IsReady });
 
-                    var session = SessionController.gameSessions.FirstOrDefault(pair => pair.Value.playersJoined.Contains(player)).Value;
+                    var session = GetSession(player);
                     bool everyoneIsReady = true;
                     foreach (var playerInSession in session.playersJoined)
                     {
@@ -121,7 +124,7 @@ namespace TypewriterApp.Server.WebSockets
                     {
                         Debug.WriteLine("Player finished");
                         player.Completed = true;
-                        var sessionPlayer = SessionController.gameSessions.FirstOrDefault(pair => pair.Value.playersJoined.Contains(player)).Value;
+                        var sessionPlayer = GetSession(player);
                         player.CompletedOrder = sessionPlayer.playersJoined.Max(p => p.CompletedOrder) + 1;
                         await BroadcastMessage(player,"PlayerFinished", new {playerName = player.Name, order = player.CompletedOrder});
 
@@ -155,7 +158,7 @@ namespace TypewriterApp.Server.WebSockets
             string type,
             object? data = null)
         {
-            var session = SessionController.gameSessions.FirstOrDefault(pair => pair.Value.playersJoined.Contains(player)).Value;
+            var session = GetSession(player);
 
             foreach (var playerInSession in session.playersJoined)
             {
@@ -187,5 +190,12 @@ namespace TypewriterApp.Server.WebSockets
                 CancellationToken.None
             );
         }
+
+        private GameSession? GetSession(Player player)
+        {
+            return SessionController.gameSessions.Values.FirstOrDefault(s =>
+                    s.playersJoined.Any(p => p.PlayerToken == player.PlayerToken));
+        }
+
     }
 }
