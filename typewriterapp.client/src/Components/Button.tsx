@@ -13,7 +13,7 @@ export function Button(prop: ButtonProp){
                 transition-colors
                 cursor-pointer
                 block m-auto 
-                hover:scale-110
+                hover:scale-105
             "
             onClick={prop.onClicked}
         >

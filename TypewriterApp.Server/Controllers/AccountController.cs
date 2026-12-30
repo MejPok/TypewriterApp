@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using TypewriterApp.Server.DB;
 using TypewriterApp.Server.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace TypewriterApp.Server.Controllers
 {
@@ -86,6 +87,23 @@ namespace TypewriterApp.Server.Controllers
                 UserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
                 Username = User.Identity?.Name
             });
+        }
+
+        [Authorize]
+        [HttpGet("stats")]
+        public async Task<IActionResult> GetCurrentUserStats() //gets the user statistics i he is logged in
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var userStat = await _context.PlayerStatistics.FirstOrDefaultAsync(s => s.UserId == userId);
+            if(userStat == null)
+            {
+                return NotFound("Cant find your statistics.. Too bad xd...");
+            }
+
+            return Ok(userStat);
+
+
         }
     }
 }

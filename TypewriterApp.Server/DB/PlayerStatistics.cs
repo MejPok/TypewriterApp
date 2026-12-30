@@ -9,6 +9,8 @@ namespace TypewriterApp.Server.DB
         public string UserId { get; set; } = "";
 
         public int GamesWon { get; set; }
+        public int GamesPlayed { get; set; }
+        public int WordsTyped { get; set; }
         public IdentityUser? User { get; set; }
     }
 }

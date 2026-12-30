@@ -214,12 +214,18 @@ namespace TypewriterApp.Server.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("GamesPlayed")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("GamesWon")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("WordsTyped")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
