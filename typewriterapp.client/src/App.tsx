@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { useState, useEffect} from 'react';
 import './App.css';
 import { MainPage } from './Pages';
 import Navbar from './Components/Navbar';
@@ -15,7 +15,38 @@ function App() {
     const [playerName, setPlayerName] = useState<string>("");
     const [playerToken, setPlayerToken] = useState<string>("");
 
-    const [loggedInUser, setLoggedInUser] = useState<string | null>(null);
+    const [loggedInUser, setLoggedInUser] = useState<string | null>(null); //logging in
+    const [loadingUser, setLoadingUser] = useState(true); //surviving refresh
+
+
+    useEffect(() => { //tries if user isnt already logged in
+    async function checkLogin() {
+        try {
+            const url =
+                window.location.hostname === "localhost"
+                    ? "https://localhost:7009"
+                    : "https://lukastypewriter.runasp.net";
+
+            const response = await fetch(`${url}/api/account/me`, {
+                credentials: "include"
+            });
+
+            if (response.ok) {
+                const user = await response.json();
+                setLoggedInUser(user.username);
+            }
+        }
+        catch (error) {
+            console.error(error);
+        }
+        finally {
+            setLoadingUser(false);
+        }
+    }
+
+    checkLogin();
+}, []);
+
 
     return <>
         <Navbar 
@@ -25,7 +56,7 @@ function App() {
             <div className='h-screen animated-background min-h-screen'>
 
         {pageIndex === 0 ? <MainPage setPageIndex={setPageIndex} /> : <></> }
-        {pageIndex === 1 ? <JoinPage setPlayerToken={setPlayerToken} playerName={playerName} setPlayerName={setPlayerName} setPageIndex={setPageIndex} setRoomCode={setRoomCode} roomCode={roomCode}/> : <></> }
+        {pageIndex === 1 ? <JoinPage loggedInUser={loggedInUser} setPlayerToken={setPlayerToken} playerName={playerName} setPlayerName={setPlayerName} setPageIndex={setPageIndex} setRoomCode={setRoomCode} roomCode={roomCode}/> : <></> }
         {pageIndex === 2 ? <PlayPage playerToken={playerToken} playerName={playerName} roomCode={roomCode} /> : <></> }
         {pageIndex === 10 ? <AboutPage /> : <></>}
         {pageIndex === 11 ? <CreatePracticeRange /> : <></>}

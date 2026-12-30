@@ -7,6 +7,7 @@ interface JoinPageProps {
     setRoomCode: (index: string) => void;
     setPlayerName: (index: string) => void;
     setPlayerToken: (index: string) => void;
+    loggedInUser: string | null;
     playerName: string;
     roomCode: string;
 }
