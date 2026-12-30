@@ -33,7 +33,7 @@ namespace TypewriterApp.Server.Controllers
                 Email = request.Email,
             };
 
-            var result = await _userManager.CreateAsync(user, request.Password); //create the user with his name and pass
+            var result = await _userManager.CreateAsync(user, request.Password); //creates the user with his name and pass
 
             if (!result.Succeeded) 
             {
@@ -45,7 +45,8 @@ namespace TypewriterApp.Server.Controllers
                 UserId = user.Id,
                 GamesWon = 0
             };
-            _context.PlayerStatistics.Add(statistics);
+
+            _context.PlayerStatistics.Add(statistics); //creates the user data
             await _context.SaveChangesAsync();
             return Ok();
         }
@@ -78,7 +79,7 @@ namespace TypewriterApp.Server.Controllers
 
         [Authorize]
         [HttpGet("me")]
-        public IActionResult GetCurrentUser()
+        public IActionResult GetCurrentUser() //gets the user if he is logged in
         {
             return Ok(new
             {

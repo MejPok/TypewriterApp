@@ -3,6 +3,7 @@ import { Button } from "../Components/Button";
 
 interface CredentialsProps{
     setLoggedInUser: (index: string) => void;
+    loggedInUser: string | null;
 }
 
 function CredentialsPage(prop: CredentialsProps){
@@ -12,7 +13,33 @@ function CredentialsPage(prop: CredentialsProps){
     const [email, setEmail] = useState<string>("");
     const [error, setError] = useState<string>("");
 
+    const logOut = async () => {
+        const url =
+            window.location.hostname === "localhost"
+                ? "https://localhost:7009"
+                : "https://lukastypewriter.runasp.net";
 
+        const check = await fetch(`${url}/api/account/me`, { //checks if iam even logged in
+            credentials: "include"
+        });
+
+        console.log("Authentication before logout:", check.status);
+
+        const response = await fetch(
+            `${url}/api/account/logout`,
+            {
+                method: "POST",
+                credentials: "include",
+            }
+        );
+
+        if (response.ok) {
+            console.log("Logged out");
+            prop.setLoggedInUser("");
+        } else {
+            console.log("Cant log out");
+        }
+    }
 
     const logIn = async () => {
         const url =
@@ -43,6 +70,7 @@ function CredentialsPage(prop: CredentialsProps){
 
             const user = await newresponse.json();
             prop.setLoggedInUser(user.username);
+            setError("Success");
             console.log(user);
         } else {
             setError(await response.text());
@@ -91,6 +119,8 @@ function CredentialsPage(prop: CredentialsProps){
     return(
         <div className="w-4/6 m-auto">
         {signIndex == 0 ? 
+        <div>
+        {prop.loggedInUser ? <h2> Logged in as {prop.loggedInUser}</h2> : <></>}
 
         <div className="flex justify-between">
             <Button content="Log in" onClicked={() => {setSignIndex(1)}}/>
@@ -98,6 +128,15 @@ function CredentialsPage(prop: CredentialsProps){
                     OR
                 </h1>
             <Button content="Sign up" onClicked={() => {setSignIndex(2)}}/>
+
+        </div>
+        {prop.loggedInUser ?  
+            <div>
+                <div className="w-4/6 border-t-2 m-auto mt-3"></div>
+                <Button content="Log out" onClicked={logOut}/>
+            </div>
+        : <></>}
+
         </div>
 
         : <></>}
@@ -133,6 +172,10 @@ function CredentialsPage(prop: CredentialsProps){
 
             <Button content="Log in" onClicked={() => {logIn()}}/>
             <h2 className="text-red-400">{error}</h2>
+
+            {prop.loggedInUser ? <h2> Logged in as {prop.loggedInUser}</h2> : <></>}
+
+            <h2></h2>
 
         </div> 
         : <></>}

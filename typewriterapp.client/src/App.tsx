@@ -60,7 +60,7 @@ function App() {
         {pageIndex === 2 ? <PlayPage playerToken={playerToken} playerName={playerName} roomCode={roomCode} /> : <></> }
         {pageIndex === 10 ? <AboutPage /> : <></>}
         {pageIndex === 11 ? <CreatePracticeRange /> : <></>}
-        {pageIndex === 20 ? <CredentialsPage setLoggedInUser={setLoggedInUser}/> : <></>}
+        {pageIndex === 20 ? <CredentialsPage loggedInUser={loggedInUser} setLoggedInUser={setLoggedInUser}/> : <></>}
 
             </div>
 
