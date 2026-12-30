@@ -4,19 +4,20 @@ import { useState } from 'react';
 interface NavbarProps {
     pageIndex: number;
     setPageIndex: (index: number) => void;
+    loggedInUser: string | null;
 }
 
-const navbarItems = [
-    { label: 'Home', index: 0 },
-    { label: 'Play', index: 1 },
-    { label: 'About', index: 10 }
-];
-
-function Navbar({ pageIndex, setPageIndex }: NavbarProps) {
+function Navbar(prop: NavbarProps) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const navbarItems = [
+        { label: 'Home', index: 0 },
+        { label: 'Play', index: 1 },
+        { label: 'About', index: 10 },
+        { label: prop.loggedInUser || 'Sign in', index: 20 }
+    ];
 
     function navigate(index: number) {
-        setPageIndex(index);
+        prop.setPageIndex(index);
         setMenuOpen(false);
     }
 
@@ -35,7 +36,7 @@ function Navbar({ pageIndex, setPageIndex }: NavbarProps) {
                                 key={item.index}
                                 onClick={() => navigate(item.index)}
                                 className={`text-sm transition ${
-                                    pageIndex === item.index
+                                    prop.pageIndex === item.index
                                         ? 'text-stone-900 font-semibold'
                                         : 'text-stone-500 hover:text-stone-900'
                                 }`}
@@ -65,7 +66,7 @@ function Navbar({ pageIndex, setPageIndex }: NavbarProps) {
                                 key={item.index}
                                 onClick={() => navigate(item.index)}
                                 className={`text-left text-sm ${
-                                    pageIndex === item.index
+                                    prop.pageIndex === item.index
                                         ? 'font-semibold text-stone-900'
                                         : 'text-stone-500'
                                 }`}

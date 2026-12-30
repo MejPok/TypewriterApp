@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using TypewriterApp.Server.DB;
 using TypewriterApp.Server.Models;
 
@@ -73,6 +74,17 @@ namespace TypewriterApp.Server.Controllers
         {
             await _singInManager.SignOutAsync();
             return Ok("Logged out.");
+        }
+
+        [Authorize]
+        [HttpGet("me")]
+        public IActionResult GetCurrentUser()
+        {
+            return Ok(new
+            {
+                UserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
+                Username = User.Identity?.Name
+            });
         }
     }
 }

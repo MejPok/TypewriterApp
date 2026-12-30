@@ -6,6 +6,7 @@ import JoinPage from './Pages/JoinPage';
 import PlayPage from './Pages/PlayPage.tsx';
 import AboutPage from './Pages/AboutPage.tsx';
 import CreatePracticeRange from './Pages/CreatePracticePage.tsx';
+import CredentialsPage from './Pages/CredentialsPage.tsx';
 
 
 function App() {
@@ -14,8 +15,11 @@ function App() {
     const [playerName, setPlayerName] = useState<string>("");
     const [playerToken, setPlayerToken] = useState<string>("");
 
+    const [loggedInUser, setLoggedInUser] = useState<string | null>(null);
+
     return <>
         <Navbar 
+            loggedInUser={loggedInUser}
             pageIndex={pageIndex}
             setPageIndex={setPageIndex} />
             <div className='h-screen animated-background min-h-screen'>
@@ -25,6 +29,7 @@ function App() {
         {pageIndex === 2 ? <PlayPage playerToken={playerToken} playerName={playerName} roomCode={roomCode} /> : <></> }
         {pageIndex === 10 ? <AboutPage /> : <></>}
         {pageIndex === 11 ? <CreatePracticeRange /> : <></>}
+        {pageIndex === 20 ? <CredentialsPage setLoggedInUser={setLoggedInUser}/> : <></>}
 
             </div>
 
