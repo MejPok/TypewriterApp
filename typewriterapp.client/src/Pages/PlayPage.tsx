@@ -148,13 +148,6 @@ function PlayPage(prop: PlayPageProps){
         socket.current.send(JSON.stringify(message));
     };
 
-    if(socket.current != null){
-        socket.current.onopen = () => {
-            console.log("Connected to server!");
-        };
-    }
-    
-
     return (
         <div>
             {gameStarted ? (

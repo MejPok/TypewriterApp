@@ -13,5 +13,7 @@ namespace TypewriterApp.Server.Models
         public int CompletedOrder;
         public string? UserId { get; set; }
         public int ConnectionVersion { get; set; }
+
+        public object SyncRoot { get; } = new object(); //used for synchronizing access
     }
 }

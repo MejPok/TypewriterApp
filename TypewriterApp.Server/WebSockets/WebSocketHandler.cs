@@ -24,12 +24,13 @@ namespace TypewriterApp.Server.WebSockets
 
             int connectionVersion;
 
-            lock (player)
+            lock (player.SyncRoot)
             {
                 player.Socket = socket;
                 connectionVersion = ++player.ConnectionVersion;
             }
 
+            Debug.WriteLine($"CONNECTED: {player.Name} | Version: {player.ConnectionVersion}" );
             var buffer = new byte[1024];
 
             var session = GetSession(player);
@@ -72,21 +73,56 @@ namespace TypewriterApp.Server.WebSockets
             }
             finally
             {
+                Debug.WriteLine($"FINALLY: {player.Name}");
+                Debug.WriteLine($"Socket is current: {player.Socket == socket}");
+                Debug.WriteLine($"Connection version: {connectionVersion}");
+                Debug.WriteLine($"Current player version: {player.ConnectionVersion}");
 
-                if (player.Socket == socket)
+
+                bool disconnected = false;
+
+                lock (player.SyncRoot) //lock is pretty cool, its like locking some code
                 {
-                    player.Socket = null;
-
-                    session.playersJoined.Remove(player);
-
-                    foreach (var playerInSession in session.playersJoined)
+                    if (player.Socket == socket)
                     {
-                        if (playerInSession.Socket != null)
+                        player.Socket = null;
+
+                        disconnected = true;
+                    }
+                }
+                if (disconnected)
+                {
+                    await Task.Delay(10000); //wait a 10 second before broadcasting the disconnect message, so that the player can reconnect if he wants to
+
+                    bool shouldRemove = false;
+                    lock (player.SyncRoot) 
+                    {
+                        if (player.ConnectionVersion == connectionVersion && player.Socket == null)
                         {
-                            await SendMessageAsync(playerInSession.Socket, "PlayerLeft", player.Name);
+                            shouldRemove = true;
+                        }
+                    }
+
+                    if (shouldRemove)
+                    {
+                        session.playersJoined.Remove(player);
+                        Debug.WriteLine($"{player.Name} disconnected permanently.");
+
+                        foreach (var playerInSession in session.playersJoined)
+                        {
+                            if (playerInSession.Socket != null &&
+                                playerInSession.Socket.State == WebSocketState.Open)
+                            {
+                                await SendMessageAsync(
+                                    playerInSession.Socket,
+                                    "PlayerLeft",
+                                    player.Name
+                                );
+                            }
                         }
                     }
                 }
+                
             }
         }
 
@@ -175,7 +211,7 @@ namespace TypewriterApp.Server.WebSockets
 
             foreach (var playerInSession in session.playersJoined)
             {
-                if (playerInSession.Socket != null)
+                if (playerInSession.Socket != null && playerInSession.Socket.State == WebSocketState.Open)
                 {
                     await SendMessageAsync(playerInSession.Socket, type, data);
                 }
@@ -196,12 +232,19 @@ namespace TypewriterApp.Server.WebSockets
             var json = JsonSerializer.Serialize(message); //serializes the gamemessage into json
             var bytes = Encoding.UTF8.GetBytes(json);
 
-            await socket.SendAsync( //send the socked
-                bytes,
-                WebSocketMessageType.Text,
-                true,
-                CancellationToken.None
-            );
+            if (socket != null && socket.State == WebSocketState.Open)
+            {
+
+                await socket.SendAsync( //send the socked
+                    bytes,
+                    WebSocketMessageType.Text,
+                    true,
+                    CancellationToken.None
+                );
+            } else
+            {
+                Debug.WriteLine("Socket is null or not open, cannot send message.");
+            }
         }
 
         private GameSession? GetSession(Player player)
