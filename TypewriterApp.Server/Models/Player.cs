@@ -12,5 +12,6 @@ namespace TypewriterApp.Server.Models
         public bool Completed = false;
         public int CompletedOrder;
         public string? UserId { get; set; }
+        public int ConnectionVersion { get; set; }
     }
 }

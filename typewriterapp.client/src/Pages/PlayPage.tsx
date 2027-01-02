@@ -13,24 +13,26 @@ function PlayPage(prop: PlayPageProps){
     const [countdown, setCountdown] = useState<number | null>(null);
     const [typeText, setTypeText] = useState<string>("");
     const [gameFinished, setGameFinished] = useState<boolean>(false);
- 
+
+
     useEffect(() => {
         const url =
             window.location.hostname === "localhost"
                 ? "wss://localhost:7009/ws"
                 : "wss://lukastypewriter.runasp.net/ws";
 
-        socket.current = new WebSocket(
+        const ws = new WebSocket(
             `${url}?playerToken=${prop.playerToken}`
         );
 
-        socket.current.onopen = () => {
+        socket.current = ws;
+
+        ws.onopen = () => {
             console.log("Connected to server!");
         };
 
-        socket.current.onmessage = (event) => {
+        ws.onmessage = (event) => {
             console.log("Received:", event.data);
-
                 const message = JSON.parse(event.data);
 
                 switch (message.type) {
@@ -92,19 +94,28 @@ function PlayPage(prop: PlayPageProps){
                 }
         };
 
-        socket.current.onclose = () => {
-            console.log("Disconnected");
+        ws.onclose = (event) => {
+            console.log("Disconnected:", event.code, event.reason);
+
+            if (socket.current === ws) {
+                socket.current = null;
+            }
         };
 
-        socket.current.onerror = (error) => {
+        ws.onerror = (error) => {
             console.log("WebSocket error:", error);
         };
 
         return () => {
-            socket.current?.close();
-            socket.current = null;
+            console.log("Cleaning up WebSocket");
+
+            ws.close();
+
+            if (socket.current === ws) {
+                socket.current = null;
+            }
         };
-    }, [prop.playerToken]); //no idea why empty array
+    }, [prop.playerToken]);
 
     useEffect(() => {
         if (!startTime) return;

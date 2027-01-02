@@ -22,7 +22,13 @@ namespace TypewriterApp.Server.WebSockets
 
             using var socket = await context.WebSockets.AcceptWebSocketAsync();
 
-            player.Socket = socket;
+            int connectionVersion;
+
+            lock (player)
+            {
+                player.Socket = socket;
+                connectionVersion = ++player.ConnectionVersion;
+            }
 
             var buffer = new byte[1024];
 
@@ -46,9 +52,16 @@ namespace TypewriterApp.Server.WebSockets
                         CancellationToken.None
                     );
 
-                    if (result.MessageType == WebSocketMessageType.Close)
+                    if (result.MessageType == WebSocketMessageType.Close) //if the socket is closed, close the socket and break the loop
+                    {
+                        await socket.CloseAsync(
+                            result.CloseStatus ?? WebSocketCloseStatus.NormalClosure,
+                            result.CloseStatusDescription,
+                            CancellationToken.None
+                        );
 
                         break;
+                    }
 
                     await DecideBasedOnMessage(buffer , result, player);
                 }

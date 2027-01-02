@@ -72,6 +72,7 @@ function CredentialsPage(prop: CredentialsProps){
             const user = await newresponse.json();
             prop.setLoggedInUser(user.username);
             setError("Success");
+            setSignIndex(0);
             console.log(user);
         } else {
             setError(await response.text());
