@@ -10,6 +10,11 @@ namespace TypewriterApp.Server.Controllers
     [Route("api/session")]
     public class SessionController : Controller
     {
+        private readonly WebSocketHandler _webSocketHandler;
+        public SessionController(WebSocketHandler webSocketHandler)
+        {
+            _webSocketHandler = webSocketHandler;
+        }
         public static Dictionary<int, GameSession> gameSessions = new();
         [HttpGet]
         public IActionResult Index()

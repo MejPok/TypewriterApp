@@ -45,6 +45,7 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+builder.Services.AddScoped<WebSocketHandler>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -85,7 +86,8 @@ app.Map("/ws", async context =>
     }
 
 
-    var socketHandler = new WebSocketHandler();
+    var socketHandler = context.RequestServices
+        .GetRequiredService<WebSocketHandler>();
 
 
     await socketHandler.BroadcastMessage(player, "PlayerJoined", new
@@ -96,7 +98,9 @@ app.Map("/ws", async context =>
 
 
 
-    var handler = new WebSocketHandler();
+    var handler = context.RequestServices
+        .GetRequiredService<WebSocketHandler>();
+
     await handler.HandleAsync(context, player);
 
     

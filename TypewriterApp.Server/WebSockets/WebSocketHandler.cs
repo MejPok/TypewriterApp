@@ -11,6 +11,12 @@ namespace TypewriterApp.Server.WebSockets
 {
     public class WebSocketHandler
     {
+        private readonly ApplicationDbContext _context;
+
+        public WebSocketHandler(ApplicationDbContext context)
+        {
+            _context = context;
+        }
         public async Task HandleAsync(HttpContext context, Player player) //handles the socket handshake
         {
             if (!context.WebSockets.IsWebSocketRequest)
