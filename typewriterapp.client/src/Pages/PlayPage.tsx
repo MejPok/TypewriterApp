@@ -147,13 +147,13 @@ function PlayPage(prop: PlayPageProps){
 
         socket.current.send(JSON.stringify(message));
     };
-
+    console.log("PlayPage setter:", prop.setPageIndex);
     return (
         <div>
             {gameStarted ? (
                 gameFinished ? (
                     <>
-                    <GameEndPage players={players}/>
+                    <GameEndPage setPageIndex={prop.setPageIndex} players={players}/>
                     </>
                 ) : (
                     <Game players={players} sendMessage={sendMessage} typeText={typeText} />
@@ -179,6 +179,7 @@ interface PlayPageProps{
     roomCode: string;
     playerName: string;
     playerToken: string;
+    setPageIndex: (index: number) => void;
 }
 
 export default PlayPage;

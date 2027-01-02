@@ -57,7 +57,7 @@ function App() {
 
         {pageIndex === 0 ? <MainPage setPageIndex={setPageIndex} /> : <></> }
         {pageIndex === 1 ? <JoinPage loggedInUser={loggedInUser} setPlayerToken={setPlayerToken} playerName={playerName} setPlayerName={setPlayerName} setPageIndex={setPageIndex} setRoomCode={setRoomCode} roomCode={roomCode}/> : <></> }
-        {pageIndex === 2 ? <PlayPage playerToken={playerToken} playerName={playerName} roomCode={roomCode} /> : <></> }
+        {pageIndex === 2 ? <PlayPage setPageIndex={setPageIndex} playerToken={playerToken} playerName={playerName} roomCode={roomCode} /> : <></> }
         {pageIndex === 10 ? <AboutPage /> : <></>}
         {pageIndex === 11 ? <CreatePracticeRange /> : <></>}
         {pageIndex === 20 ? <CredentialsPage loggedInUser={loggedInUser} setLoggedInUser={setLoggedInUser}/> : <></>}

@@ -1,6 +1,9 @@
+import { Button } from "../Components/Button";
 import type { Player } from "../Types";
 
 function GameEndPage(prop: GameEndProps){
+    console.log("setPageIndex:", prop.setPageIndex);
+    console.log("Type:", typeof prop.setPageIndex);
      return (
         <div>
             <h1 className="text-center text-4xl mb-8">
@@ -32,10 +35,13 @@ function GameEndPage(prop: GameEndProps){
                         </div>
                     ))}
             </div>
+
+            <Button content="Back to menu" onClicked={() => {prop.setPageIndex(1);}}/>
         </div>
     );
 }
 interface GameEndProps{
     players: Player[];
+    setPageIndex: (index: number) => void;
 }
 export default GameEndPage;

@@ -1,8 +1,10 @@
-﻿using System.Diagnostics;
+﻿using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
 using TypewriterApp.Server.Controllers;
+using TypewriterApp.Server.DB;
 using TypewriterApp.Server.Models;
 using static System.Collections.Specialized.BitVector32;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -87,7 +89,8 @@ namespace TypewriterApp.Server.WebSockets
 
                 bool disconnected = false;
 
-                lock (player.SyncRoot) //lock is pretty cool, its like locking some code
+                lock (player.SyncRoot) //lock is pretty cool, its like locking some code for other threads
+                    //race condition is unecpected behaviour when order of execution of threads changes the result.
                 {
                     if (player.Socket == socket)
                     {
@@ -197,6 +200,31 @@ namespace TypewriterApp.Server.WebSockets
                         {
                             await BroadcastMessage(player, "GameOver");
 
+                            var winner = sessionPlayer.playersJoined
+                            .OrderBy(p => p.CompletedOrder)
+                            .First();
+
+                            string? winnerUserId = winner.UserId;
+
+                            foreach (var p in sessionPlayer.playersJoined)
+                            {
+                                if (p.UserId != null)
+                                {
+                                    var playerStats = await _context.PlayerStatistics.FirstOrDefaultAsync(stats => stats.UserId == p.UserId);
+
+                                    if (playerStats != null)
+                                    {
+                                        if (p == winner)
+                                        {
+                                            playerStats.GamesWon++;
+                                        }
+                                        playerStats.GamesPlayed++;
+                                        playerStats.WordsTyped += sessionPlayer.NumberOfWords;
+                                        Debug.WriteLine($"Updating stats for player {p.Name}: GamesPlayed={playerStats.GamesPlayed}, GamesWon={playerStats.GamesWon}, WordsTyped={playerStats.WordsTyped}");
+                                        await _context.SaveChangesAsync();
+                                    }
+                                }
+                            }
                         }
                     }
 
